@@ -1,0 +1,145 @@
+package com.example.przezroczystosc;
+
+import android.graphics.Color;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.RadioGroup;
+import android.widget.SeekBar;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.ColorUtils;
+
+public class MainActivity extends AppCompatActivity {
+    private static final int biały = Color.parseColor("#FFFFFF");
+    private static final int kolorPanelu = Color.parseColor("#FF121212");
+    private static final int kolorTekstuPanelu = Color.parseColor("#FF00FF00");
+
+    // ZAD 1
+    private TextView tvNapis;
+    private TextView tvInfo;
+    private SeekBar seekAlpha;
+
+    // ZAD 2
+    private View kwadrat;
+    private Button dodaj10;
+    private Button odejmij10;
+    private TextView tvKwadratInfo;
+    private int kwadratAlpha = 100;
+
+    // ZAD 3
+    private LinearLayout panel;
+    private TextView tvPanelTekst;
+    private RadioGroup radioGroup;
+    private SeekBar seekPanelAlpha;
+    private TextView tvPanelInfo;
+
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        // ZAD 1
+        tvNapis = findViewById(R.id.tvNapis);
+        tvInfo = findViewById(R.id.tvInfo);
+        seekAlpha = findViewById(R.id.seekAlpha);
+
+        seekAlpha.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                applyAlpha(progress);
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) { }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) { }
+        });
+
+
+        // ZAD 2
+        kwadrat = findViewById(R.id.kwadrat);
+        dodaj10 = findViewById(R.id.dodaj10);
+        odejmij10 = findViewById(R.id.odejmij10);
+        tvKwadratInfo = findViewById(R.id.tvKwadratInfo);
+
+        dodaj10.setOnClickListener(v -> {
+            kwadratAlpha = Math.min(100, kwadratAlpha + 10);
+            float pomocnicza = kwadratAlpha / 100f;
+            kwadrat.setAlpha(pomocnicza);
+            tvKwadratInfo.setText(kwadratAlpha + "%");
+        });
+
+        odejmij10.setOnClickListener(v -> {
+            kwadratAlpha = Math.max(0, kwadratAlpha - 10);
+            float pomocnicza = kwadratAlpha / 100f;
+            kwadrat.setAlpha(pomocnicza);
+            tvKwadratInfo.setText(kwadratAlpha + "%");
+        });
+
+
+        // ZAD 3
+        tvPanelTekst = findViewById(R.id.tvPanelTekst);
+        radioGroup = findViewById(R.id.radioGroup);
+        seekPanelAlpha = findViewById(R.id.seekPanelAlpha);
+        tvPanelInfo = findViewById(R.id.tvPanelInfo);
+        panel = findViewById(R.id.panel);
+
+        radioGroup.setOnCheckedChangeListener((group, checkedId) -> {
+            applyPanelAlpha(seekPanelAlpha.getProgress());
+        });
+
+        seekPanelAlpha.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                if (fromUser) {
+                    applyPanelAlpha(progress);
+                }
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) { }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) { }
+        });
+
+        applyPanelAlpha(100);
+    }
+
+
+    // ZAD 1
+    private void applyAlpha(int percent) {
+        int alpha = Color.alpha(biały) * percent / 100;
+        tvNapis.setTextColor(ColorUtils.setAlphaComponent(biały, alpha));
+        tvInfo.setText(percent + "%");
+    }
+
+
+    // ZAD 3
+    private void applyPanelAlpha(int percent) {
+
+        int alpha = Color.alpha(kolorPanelu) * percent / 100;
+        
+        panel.setAlpha(1f);
+        tvPanelTekst.setTextColor(kolorTekstuPanelu);
+
+        if (radioGroup.getCheckedRadioButtonId() == R.id.rbTlo) {
+            panel.setBackgroundColor(ColorUtils.setAlphaComponent(kolorPanelu, alpha));
+        }
+        
+        else if (radioGroup.getCheckedRadioButtonId() == R.id.rbTekst) {
+            tvPanelTekst.setTextColor(ColorUtils.setAlphaComponent(kolorTekstuPanelu, alpha));
+        }
+
+        else if (radioGroup.getCheckedRadioButtonId() == R.id.rbCaly) {
+            panel.setAlpha(percent / 100f);
+        }
+
+        tvPanelInfo.setText(percent + "%");
+    }
+}
